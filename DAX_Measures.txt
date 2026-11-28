@@ -1,0 +1,49 @@
+-- ShadowFox Advanced HR Analytics | DAX Measures
+-- Table name assumed: HR_Employee_Data
+-- If your imported table has a different name, replace HR_Employee_Data.
+
+Total Employees =
+DISTINCTCOUNT(HR_Employee_Data[EmployeeNumber])
+
+Employees Left =
+CALCULATE(
+    [Total Employees],
+    HR_Employee_Data[Attrition] = "Yes"
+)
+
+Employees Retained =
+[Total Employees] - [Employees Left]
+
+Attrition Rate =
+DIVIDE([Employees Left], [Total Employees], 0)
+
+Average Age =
+AVERAGE(HR_Employee_Data[Age])
+
+Average Monthly Income =
+AVERAGE(HR_Employee_Data[MonthlyIncome])
+
+Overtime Employees =
+CALCULATE(
+    [Total Employees],
+    HR_Employee_Data[OverTime] = "Yes"
+)
+
+Overtime Attrition Rate =
+DIVIDE(
+    CALCULATE([Total Employees], HR_Employee_Data[OverTime] = "Yes",
+        HR_Employee_Data[Attrition] = "Yes"),
+    [Overtime Employees],
+    0
+)
+
+-- Optional calculated column if you prefer to create Age Group in Power BI:
+Age Group =
+SWITCH(
+    TRUE(),
+    HR_Employee_Data[Age] < 25, "Under 25",
+    HR_Employee_Data[Age] < 35, "25–34",
+    HR_Employee_Data[Age] < 45, "35–44",
+    HR_Employee_Data[Age] < 55, "45–54",
+    "55+"
+)
